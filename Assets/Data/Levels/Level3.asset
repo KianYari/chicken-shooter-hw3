@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5b1eaf6a1c7840dc9d62f546bff3558, type: 3}
+  m_Name: Level3
+  m_EditorClassIdentifier: ChickenShooter::ChickenShooter.LevelDataSO
+  levelNumber: 3
+  sceneName: Level3
+  title: Deep Galaxy
+  music: {fileID: 0}
+  backgroundColor: {r: 0.05, g: 0.01, b: 0.08, a: 1}
+  starColor: {r: 0.75, g: 0.65, b: 1, a: 1}
+  backdrop: {fileID: 21300000, guid: 5b7ffd9eec41045af9d189176bcf9a82, type: 3}
+  rounds:
+  - wave: {fileID: 11400000, guid: 31e910c891f3d4734b1faacd405c28c5, type: 2}
+    healthMultiplier: 1
+    speedMultiplier: 1
+    fireRateMultiplier: 1
+  - wave: {fileID: 11400000, guid: 59805dbfdfc424cdba54d643d3065543, type: 2}
+    healthMultiplier: 1
+    speedMultiplier: 1
+    fireRateMultiplier: 1
+  - wave: {fileID: 11400000, guid: 31e910c891f3d4734b1faacd405c28c5, type: 2}
+    healthMultiplier: 1.15
+    speedMultiplier: 1.05
+    fireRateMultiplier: 1.1
+  - wave: {fileID: 11400000, guid: f7a815ffab8c543b5bd3d640a02668e7, type: 2}
+    healthMultiplier: 1
+    speedMultiplier: 1
+    fireRateMultiplier: 1
+  - wave: {fileID: 11400000, guid: 59805dbfdfc424cdba54d643d3065543, type: 2}
+    healthMultiplier: 1.15
+    speedMultiplier: 1.05
+    fireRateMultiplier: 1.1
+  - wave: {fileID: 11400000, guid: 31e910c891f3d4734b1faacd405c28c5, type: 2}
+    healthMultiplier: 1.3
+    speedMultiplier: 1.1
+    fireRateMultiplier: 1.2
+  - wave: {fileID: 11400000, guid: f7a815ffab8c543b5bd3d640a02668e7, type: 2}
+    healthMultiplier: 1.5
+    speedMultiplier: 1.15
+    fireRateMultiplier: 1.2
+  - wave: {fileID: 11400000, guid: 59805dbfdfc424cdba54d643d3065543, type: 2}
+    healthMultiplier: 1.3
+    speedMultiplier: 1.1
+    fireRateMultiplier: 1.2
+  - wave: {fileID: 11400000, guid: 31e910c891f3d4734b1faacd405c28c5, type: 2}
+    healthMultiplier: 1.5
+    speedMultiplier: 1.15
+    fireRateMultiplier: 1.3
+  - wave: {fileID: 11400000, guid: 59805dbfdfc424cdba54d643d3065543, type: 2}
+    healthMultiplier: 1.5
+    speedMultiplier: 1.2
+    fireRateMultiplier: 1.35

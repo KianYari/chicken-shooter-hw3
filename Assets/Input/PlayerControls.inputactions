@@ -1,0 +1,29 @@
+{
+    "name": "PlayerControls",
+    "maps": [
+        {
+            "name": "Player",
+            "id": "6f1b0c2e-1a34-4a57-9a0e-0b7d3f6a1c01",
+            "actions": [
+                { "name": "Move", "type": "Value", "id": "6f1b0c2e-1a34-4a57-9a0e-0b7d3f6a1c02", "expectedControlType": "Vector2", "processors": "", "interactions": "", "initialStateCheck": true },
+                { "name": "Fire", "type": "Button", "id": "6f1b0c2e-1a34-4a57-9a0e-0b7d3f6a1c03", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Missile", "type": "Button", "id": "6f1b0c2e-1a34-4a57-9a0e-0b7d3f6a1c04", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false }
+            ],
+            "bindings": [
+                { "name": "WASD", "id": "6f1b0c2e-1a34-4a57-9a0e-0b7d3f6a1c05", "path": "2DVector", "action": "Move", "isComposite": true, "isPartOfComposite": false },
+                { "name": "up", "id": "6f1b0c2e-1a34-4a57-9a0e-0b7d3f6a1c06", "path": "<Keyboard>/w", "action": "Move", "isComposite": false, "isPartOfComposite": true },
+                { "name": "down", "id": "6f1b0c2e-1a34-4a57-9a0e-0b7d3f6a1c07", "path": "<Keyboard>/s", "action": "Move", "isComposite": false, "isPartOfComposite": true },
+                { "name": "left", "id": "6f1b0c2e-1a34-4a57-9a0e-0b7d3f6a1c08", "path": "<Keyboard>/a", "action": "Move", "isComposite": false, "isPartOfComposite": true },
+                { "name": "right", "id": "6f1b0c2e-1a34-4a57-9a0e-0b7d3f6a1c09", "path": "<Keyboard>/d", "action": "Move", "isComposite": false, "isPartOfComposite": true },
+                { "name": "Arrows", "id": "6f1b0c2e-1a34-4a57-9a0e-0b7d3f6a1c0a", "path": "2DVector", "action": "Move", "isComposite": true, "isPartOfComposite": false },
+                { "name": "up", "id": "6f1b0c2e-1a34-4a57-9a0e-0b7d3f6a1c0b", "path": "<Keyboard>/upArrow", "action": "Move", "isComposite": false, "isPartOfComposite": true },
+                { "name": "down", "id": "6f1b0c2e-1a34-4a57-9a0e-0b7d3f6a1c0c", "path": "<Keyboard>/downArrow", "action": "Move", "isComposite": false, "isPartOfComposite": true },
+                { "name": "left", "id": "6f1b0c2e-1a34-4a57-9a0e-0b7d3f6a1c0d", "path": "<Keyboard>/leftArrow", "action": "Move", "isComposite": false, "isPartOfComposite": true },
+                { "name": "right", "id": "6f1b0c2e-1a34-4a57-9a0e-0b7d3f6a1c0e", "path": "<Keyboard>/rightArrow", "action": "Move", "isComposite": false, "isPartOfComposite": true },
+                { "name": "", "id": "6f1b0c2e-1a34-4a57-9a0e-0b7d3f6a1c0f", "path": "<Keyboard>/space", "action": "Fire", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "6f1b0c2e-1a34-4a57-9a0e-0b7d3f6a1c10", "path": "<Keyboard>/x", "action": "Missile", "isComposite": false, "isPartOfComposite": false }
+            ]
+        }
+    ],
+    "controlSchemes": []
+}

@@ -1,0 +1,6 @@
+{
+    "name": "ChickenShooter",
+    "rootNamespace": "ChickenShooter",
+    "references": ["Unity.InputSystem", "UnityEngine.UI"],
+    "autoReferenced": true
+}

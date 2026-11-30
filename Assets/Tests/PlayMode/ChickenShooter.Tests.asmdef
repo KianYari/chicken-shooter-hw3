@@ -1,0 +1,8 @@
+{
+    "name": "ChickenShooter.Tests",
+    "references": ["ChickenShooter", "Unity.InputSystem", "UnityEngine.UI", "UnityEngine.TestRunner"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "defineConstraints": ["UNITY_INCLUDE_TESTS", "UNITY_EDITOR"],
+    "autoReferenced": false
+}
