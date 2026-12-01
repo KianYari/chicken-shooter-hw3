@@ -66,7 +66,7 @@ namespace ChickenShooter.EditorTools
             WaveDataSO emperorMinions = MinionWave("Wave_Boss3_Minions", prefabs.alienChicken, 2f, zigzag);
 
             BossDataSO giant = Boss("Boss_Giant", "Giant Chicken", prefabs.giantBoss, 110f, giantMinions,
-                BossAttack.EggStorm, BossAttack.Charge);
+                BossAttack.EggStorm, BossAttack.Charge, BossAttack.FeatherNova);
             Tune(giant, 2.5f, 5f, 1f, 5, 3.5f, 9f, 8, 4f, 0.7f);
 
             BossDataSO mecha = Boss("Boss_Mecha", "Chicken Mecha", prefabs.mechaBoss, 210f, mechaMinions,

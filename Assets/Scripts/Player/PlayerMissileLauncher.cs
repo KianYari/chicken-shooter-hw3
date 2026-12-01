@@ -23,6 +23,8 @@ namespace ChickenShooter
             if (inFlight != null && inFlight.isActiveAndEnabled) return;
             if (!GameManager.Instance.Stats.TryUseMissile()) return;
 
+            GameManager.Instance.SaveCheckpoint();
+
             inFlight = PoolManager.Instance.Spawn(missilePrefab, transform.position, Quaternion.identity);
             GameManager.Instance.Audio.Play(launchSound);
         }

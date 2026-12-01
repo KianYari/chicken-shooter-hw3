@@ -17,6 +17,8 @@ namespace ChickenShooter
         [SerializeField] AudioManager audioManager;
 
         LevelDataSO currentLevel;
+        // The level to resume from while the message of a cleared level is still on screen.
+        LevelDataSO clearedInto;
         int levelStartScore;
         int startRound = 1;
 
@@ -39,6 +41,7 @@ namespace ChickenShooter
 
         public void StartNewGame()
         {
+            clearedInto = null;
             SaveSystem.Delete();
             Stats.Reset();
             LoadLevel(levels[0]);
@@ -67,6 +70,7 @@ namespace ChickenShooter
         public void BeginRound(LevelDataSO level, int round)
         {
             currentLevel = level;
+            clearedInto = null;
             SaveSystem.Write(Snapshot(level, round));
         }
 
@@ -81,8 +85,17 @@ namespace ChickenShooter
                 return;
             }
 
+            clearedInto = NextLevel(level);
+            SaveCheckpoint();
+        }
+
+        // Also called when something is caught after the boss has fallen, so it is not lost on exit.
+        public void SaveCheckpoint()
+        {
+            if (clearedInto == null) return;
+
             levelStartScore = Stats.Score;
-            SaveSystem.Write(Snapshot(NextLevel(level), 1));
+            SaveSystem.Write(Snapshot(clearedInto, 1));
         }
 
         // Moves on with the same lives, score, missiles, weapon level and food.
@@ -95,7 +108,11 @@ namespace ChickenShooter
             LoadLevel(level);
         }
 
-        public void LoadMenu() => SceneManager.LoadScene(menuSceneName);
+        public void LoadMenu()
+        {
+            clearedInto = null;
+            SceneManager.LoadScene(menuSceneName);
+        }
 
         // The moment the last life is lost, the save goes back to round 1 of this level.
         void SaveForRetry()

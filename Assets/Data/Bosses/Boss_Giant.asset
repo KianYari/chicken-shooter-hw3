@@ -16,7 +16,7 @@ MonoBehaviour:
   prefab: {fileID: 7931184576844858464, guid: 3e1ac13d604ab432db4b04c296baca23, type: 3}
   health: 110
   moveSpeed: 2.5
-  attacks: 0000000001000000i
+  attacks: 000000000100000002000000i
   attackTime: 5
   eggInterval: 1
   eggsPerVolley: 5

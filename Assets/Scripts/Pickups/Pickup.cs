@@ -27,6 +27,7 @@ namespace ChickenShooter
             PlayerStats stats = GameManager.Instance.Stats;
             stats.AddScore(scoreValue);
             Apply(stats);
+            GameManager.Instance.SaveCheckpoint();
             GameManager.Instance.Audio.Play(collectSound);
             pooled.Release();
         }

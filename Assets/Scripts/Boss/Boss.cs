@@ -31,7 +31,6 @@ namespace ChickenShooter
         // Nothing can hurt the boss while it is still flying in.
         protected override bool Invulnerable => State is EnterState;
 
-        // Where the boss waits between its attacks.
         public Vector2 Home => new Vector2(0f, ScreenBounds.World.yMax - 3.3f);
 
         public void Begin(BossDataSO data, FormationController formation, Transform player)

@@ -493,6 +493,60 @@ namespace ChickenShooter.Tests
             Assert.AreEqual(0, Hazard.Active.Count, "nothing is left of the boss fight");
         }
 
+        [Test]
+        public void EveryBossHasThreeAttacksBeforeItIsEnraged()
+        {
+            foreach (string name in new[] { "Boss_Giant", "Boss_Mecha", "Boss_Emperor" })
+            {
+                var boss = AssetDatabase.LoadAssetAtPath<BossDataSO>($"Assets/Data/Bosses/{name}.asset");
+                Assert.That(boss.attacks.Distinct().Count(), Is.GreaterThanOrEqualTo(3), name);
+                Assert.AreEqual(0.3f, boss.enrageThreshold, 0.001f, name);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator FoodCaughtAfterTheBossFallsIsSaved()
+        {
+            yield return ReachBoss(1);
+            bool completed = false;
+            Rounds.LevelCompleted += _ => completed = true;
+            while (!completed)
+            {
+                Rounds.ActiveBoss.HitByBomb();
+                yield return null;
+            }
+
+            int food = Stats.Food;
+            Player.GetComponent<Collider2D>().enabled = true;
+            PoolManager.Instance.Spawn(Prefab<FoodPickup>("Drumstick"), Player.transform.position, Quaternion.identity);
+            yield return new WaitForSeconds(0.2f);
+            Assert.AreNotEqual(food, Stats.Food);
+            Assert.AreEqual(2, ReadSave().levelIndex);
+            Assert.AreEqual(Stats.Food, ReadSave().food);
+            Assert.AreEqual(Stats.Score, ReadSave().score);
+        }
+
+        [UnityTest]
+        public IEnumerator MissileFiredAfterTheBossFallsStaysSpent()
+        {
+            yield return ReachBoss(1);
+            bool completed = false;
+            Rounds.LevelCompleted += _ => completed = true;
+            while (!completed)
+            {
+                Rounds.ActiveBoss.TakeDamage(Rounds.ActiveBoss.MaxHealth);
+                yield return null;
+            }
+
+            Assert.AreEqual(2, ReadSave().missiles);
+            Press(Key.X);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(1, Stats.Missiles);
+            Assert.AreEqual(1, ReadSave().missiles);
+            Assert.AreEqual(2, ReadSave().levelIndex);
+        }
+
         [UnityTest]
         public IEnumerator FoodFillsTheBarAndAFullBarGivesAMissile()
         {
@@ -538,13 +592,13 @@ namespace ChickenShooter.Tests
             Boss boss = Rounds.ActiveBoss;
             var seen = new HashSet<System.Type>();
             Time.timeScale = 4f;
-            for (float t = 0f; t < 25f && seen.Count < 2; t += Time.deltaTime)
+            for (float t = 0f; t < 40f && seen.Count < 3; t += Time.deltaTime)
             {
                 seen.Add(boss.State.GetType());
                 yield return null;
             }
 
-            CollectionAssert.AreEquivalent(new[] { typeof(EggStormState), typeof(ChargeState) }, seen);
+            CollectionAssert.AreEquivalent(new[] { typeof(EggStormState), typeof(ChargeState), typeof(FeatherNovaState) }, seen);
 
             boss.TakeDamage(boss.Health - boss.MaxHealth * 0.31f);
             Assert.IsFalse(boss.Enraged);
