@@ -2333,3 +2333,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 80b68667fe6284bebaa6141e3e7a3cbe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ChickenShooter::ChickenShooter.PooledEffect
+  sound: {fileID: 8300000, guid: 4695773140ac9486bbb6e3838b154562, type: 3}
+  shake: 0.1

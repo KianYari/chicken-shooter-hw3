@@ -6,8 +6,10 @@ namespace ChickenShooter
     {
         public enum State { Entering, InFormation, Diving, Returning }
 
-        [SerializeField] Egg eggPrefab;
+        [SerializeField] EnemyProjectile eggPrefab;
         [SerializeField] GiftBox giftPrefab;
+        [SerializeField] FoodPickup[] foodPrefabs;
+        [SerializeField] AudioClip layEggSound;
         [Tooltip("Largest angle away from straight down during a dive.")]
         [SerializeField] float maxDiveAngle = 40f;
 
@@ -19,6 +21,7 @@ namespace ChickenShooter
         float diveSpeed;
         float eggSpeed;
         float giftChance;
+        float foodChance;
         float eggTimer;
         Vector2 eggInterval;
         Vector2 diveDirection;
@@ -41,6 +44,7 @@ namespace ChickenShooter
             eggSpeed = wave.eggSpeed * round.speedMultiplier;
             eggInterval = wave.eggInterval / round.fireRateMultiplier;
             giftChance = wave.giftChance;
+            foodChance = wave.foodChance;
             // The first egg may come early, so the flock attacks soon after it has settled.
             eggTimer = Random.Range(0.5f, eggInterval.y);
 
@@ -95,7 +99,9 @@ namespace ChickenShooter
             if (eggTimer > 0f) return;
 
             eggTimer = Random.Range(eggInterval.x, eggInterval.y);
-            PoolManager.Instance.Spawn(eggPrefab, transform.position + Vector3.down * 0.5f, Quaternion.identity).Drop(eggSpeed);
+            PoolManager.Instance.Spawn(eggPrefab, transform.position + Vector3.down * 0.5f, Quaternion.identity)
+                .Launch(Vector2.down * eggSpeed);
+            GameManager.Instance.Audio.Play(layEggSound);
         }
 
         // No eggs while diving: only the body can hurt the ship.
@@ -119,6 +125,12 @@ namespace ChickenShooter
         protected override void OnShotDown()
         {
             if (Random.value < giftChance) PoolManager.Instance.Spawn(giftPrefab, transform.position, Quaternion.identity);
+
+            if (Random.value < foodChance)
+            {
+                FoodPickup food = foodPrefabs[Random.Range(0, foodPrefabs.Length)];
+                PoolManager.Instance.Spawn(food, transform.position + Vector3.down * 0.3f, Quaternion.identity);
+            }
         }
     }
 }

@@ -6,6 +6,7 @@ namespace ChickenShooter
     public class PlayerMissileLauncher : MonoBehaviour
     {
         [SerializeField] Missile missilePrefab;
+        [SerializeField] AudioClip launchSound;
 
         PlayerInputReader input;
         Missile inFlight;
@@ -23,6 +24,7 @@ namespace ChickenShooter
             if (!GameManager.Instance.Stats.TryUseMissile()) return;
 
             inFlight = PoolManager.Instance.Spawn(missilePrefab, transform.position, Quaternion.identity);
+            GameManager.Instance.Audio.Play(launchSound);
         }
     }
 }

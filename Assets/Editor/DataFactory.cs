@@ -18,14 +18,15 @@ namespace ChickenShooter.EditorTools
             AssetUtil.Folder(Folder + "/Weapons");
             AssetUtil.Folder(Folder + "/Waves");
             AssetUtil.Folder(Folder + "/Levels");
+            AssetUtil.Folder(Folder + "/Bosses");
 
             WeaponDataSO[] weapons =
             {
-                Weapon("Weapon_Power1", "Single Laser", prefabs.bullets[0], 5f,
+                Weapon("Weapon_Power1", "Single Laser", prefabs.bullets[0], 5f, "laser1",
                     Shot(0f, 0f)),
-                Weapon("Weapon_Power2", "Twin Laser", prefabs.bullets[1], 5f,
+                Weapon("Weapon_Power2", "Twin Laser", prefabs.bullets[1], 5f, "laser2",
                     Shot(-0.28f, 0f), Shot(0.28f, 0f)),
-                Weapon("Weapon_Power3", "Spread Laser", prefabs.bullets[2], 5.5f,
+                Weapon("Weapon_Power3", "Spread Laser", prefabs.bullets[2], 5.5f, "laser3",
                     Shot(-0.2f, 12f), Shot(0f, 0f), Shot(0.2f, -12f)),
             };
 
@@ -59,6 +60,23 @@ namespace ChickenShooter.EditorTools
                 new Vector2(1.15f, 0.95f), 6f, 9.5f, new Vector2(8f, 17f), 5f, 2.2f, 10.5f, 2.2f, zigzag);
             WaveDataSO deepRocks = AsteroidWave("Wave_L3_Asteroids", prefabs.asteroid, 50, 0.4f, 4f, new Vector2(3.5f, 6f));
 
+            // Each boss calls small chickens of its own level once it is enraged.
+            WaveDataSO giantMinions = MinionWave("Wave_Boss1_Minions", prefabs.basicChicken, 1f, earthTop);
+            WaveDataSO mechaMinions = MinionWave("Wave_Boss2_Minions", prefabs.armoredChicken, 2f, beltSide);
+            WaveDataSO emperorMinions = MinionWave("Wave_Boss3_Minions", prefabs.alienChicken, 2f, zigzag);
+
+            BossDataSO giant = Boss("Boss_Giant", "Giant Chicken", prefabs.giantBoss, 110f, giantMinions,
+                BossAttack.EggStorm, BossAttack.Charge);
+            Tune(giant, 2.5f, 5f, 1f, 5, 3.5f, 9f, 8, 4f, 0.7f);
+
+            BossDataSO mecha = Boss("Boss_Mecha", "Chicken Mecha", prefabs.mechaBoss, 210f, mechaMinions,
+                BossAttack.EggStorm, BossAttack.Charge, BossAttack.FeatherNova);
+            Tune(mecha, 3f, 5f, 0.85f, 6, 4.2f, 11f, 10, 4.5f, 0.55f);
+
+            BossDataSO emperor = Boss("Boss_Emperor", "Galaxy Emperor", prefabs.emperorBoss, 340f, emperorMinions,
+                BossAttack.FeatherNova, BossAttack.Charge, BossAttack.EggStorm, BossAttack.Charge);
+            Tune(emperor, 3.5f, 6f, 0.7f, 8, 4.8f, 13f, 14, 5f, 0.45f);
+
             LevelDataSO[] levels =
             {
                 Level("Level1", 1, "Earth Orbit", new Color(0.015f, 0.04f, 0.11f), new Color(0.85f, 0.92f, 1f), "planet_earth",
@@ -73,13 +91,18 @@ namespace ChickenShooter.EditorTools
                     Round(armada, 1.3f, 1.1f, 1.2f), Round(swarm, 1.5f, 1.15f, 1.3f), Round(armada, 1.5f, 1.2f, 1.35f)),
             };
 
+            Finish(levels[0], giant, "music_level1", "cloud", new Color(0.6f, 0.75f, 1f, 0.12f), 6);
+            Finish(levels[1], mecha, "music_level2", "asteroid", new Color(0.4f, 0.32f, 0.28f, 0.28f), 12);
+            Finish(levels[2], emperor, "music_level3", "cloud", new Color(0.75f, 0.3f, 1f, 0.16f), 10);
+
             return new GameData { levels = levels, weapons = weapons };
         }
 
         static WeaponDataSO.Shot Shot(float x, float angle) =>
             new WeaponDataSO.Shot { offset = new Vector2(x, 0f), angle = angle };
 
-        static WeaponDataSO Weapon(string file, string name, Bullet bullet, float fireRate, params WeaponDataSO.Shot[] pattern)
+        static WeaponDataSO Weapon(string file, string name, Bullet bullet, float fireRate, string sound,
+            params WeaponDataSO.Shot[] pattern)
         {
             var weapon = AssetUtil.Data<WeaponDataSO>($"{Folder}/Weapons/{file}.asset");
             weapon.weaponName = name;
@@ -89,6 +112,7 @@ namespace ChickenShooter.EditorTools
             weapon.bulletSpeed = 15f;
             weapon.fireRate = fireRate;
             weapon.pattern = pattern;
+            weapon.fireSound = AssetUtil.Audio(sound);
             UnityEditor.EditorUtility.SetDirty(weapon);
             return weapon;
         }
@@ -102,6 +126,9 @@ namespace ChickenShooter.EditorTools
             wave.chickenPrefab = prefab;
             wave.shape = shape;
             wave.count = count;
+            wave.giftChance = 0.08f;
+            wave.foodChance = 0.35f;
+            wave.verticalOffset = 0f;
             wave.columns = columns;
             wave.spacing = spacing;
             wave.health = health;
@@ -128,6 +155,54 @@ namespace ChickenShooter.EditorTools
             wave.entryPath = new Vector2[0];
             UnityEditor.EditorUtility.SetDirty(wave);
             return wave;
+        }
+
+        static WaveDataSO MinionWave(string file, Chicken prefab, float health, Vector2[] path)
+        {
+            WaveDataSO wave = ChickenWave(file, prefab, FormationShape.Grid, 6, 6, new Vector2(2.6f, 1f), health, 8f,
+                new Vector2(3f, 7f), 3.5f, 3.5f, 8f, 1.5f, path);
+            wave.giftChance = 0.1f;
+            // The flock waits below the boss.
+            wave.verticalOffset = -2.8f;
+            return wave;
+        }
+
+        static BossDataSO Boss(string file, string name, Boss prefab, float health, WaveDataSO minions,
+            params BossAttack[] attacks)
+        {
+            var boss = AssetUtil.Data<BossDataSO>($"{Folder}/Bosses/{file}.asset");
+            boss.bossName = name;
+            boss.prefab = prefab;
+            boss.health = health;
+            boss.minionWave = minions;
+            boss.attacks = attacks;
+            UnityEditor.EditorUtility.SetDirty(boss);
+            return boss;
+        }
+
+        static void Tune(BossDataSO boss, float moveSpeed, float attackTime, float eggInterval, int eggs, float eggSpeed,
+            float chargeSpeed, int feathers, float featherSpeed, float enragedInterval)
+        {
+            boss.moveSpeed = moveSpeed;
+            boss.attackTime = attackTime;
+            boss.eggInterval = eggInterval;
+            boss.eggsPerVolley = eggs;
+            boss.eggSpeed = eggSpeed;
+            boss.chargeSpeed = chargeSpeed;
+            boss.feathersPerBurst = feathers;
+            boss.novaFeathers = feathers + 4;
+            boss.featherSpeed = featherSpeed;
+            boss.enragedInterval = enragedInterval;
+        }
+
+        static void Finish(LevelDataSO level, BossDataSO boss, string music, string drift, Color driftColor, int count)
+        {
+            level.boss = boss;
+            level.music = AssetUtil.Audio(music);
+            level.driftSprite = AssetUtil.Sprite(drift);
+            level.driftColor = driftColor;
+            level.driftCount = count;
+            UnityEditor.EditorUtility.SetDirty(level);
         }
 
         static RoundEntry Round(WaveDataSO wave, float health = 1f, float speed = 1f, float fireRate = 1f) =>

@@ -1,5 +1,8 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace ChickenShooter
 {
@@ -17,24 +20,55 @@ namespace ChickenShooter
         float swayAmplitude;
         float swaySpeed;
         float halfWidth;
+        float verticalOffset;
         float diveInterval;
         float diveTimer;
         float time;
+        int pending;
 
-        public void Setup(WaveDataSO wave, RoundEntry round)
+        // How many chickens of the current wave are still around, including the ones not spawned yet.
+        public int Remaining
+        {
+            get
+            {
+                int remaining = pending;
+                foreach (Chicken chicken in members)
+                    if (chicken.isActiveAndEnabled) remaining++;
+                return remaining;
+            }
+        }
+
+        // Brings a whole wave in, one chicken after the other.
+        public IEnumerator Spawn(WaveDataSO wave, RoundEntry round)
+        {
+            Setup(wave, round);
+            Vector2[] mirrored = Array.ConvertAll(wave.entryPath, p => new Vector2(-p.x, p.y));
+
+            for (int i = 0; i < wave.count; i++)
+            {
+                Vector2[] path = wave.mirrorEveryOther && i % 2 == 1 ? mirrored : wave.entryPath;
+                Chicken chicken = PoolManager.Instance.Spawn(wave.chickenPrefab, path[0], Quaternion.identity);
+                chicken.Spawn(wave, round, this, i, path);
+                members.Add(chicken);
+                pending--;
+                yield return new WaitForSeconds(wave.spawnDelay);
+            }
+        }
+
+        void Setup(WaveDataSO wave, RoundEntry round)
         {
             slots = FormationLayout.Build(wave.shape, wave.count, wave.columns, wave.spacing);
             halfWidth = 0f;
             foreach (Vector2 slot in slots) halfWidth = Mathf.Max(halfWidth, Mathf.Abs(slot.x));
             swayAmplitude = wave.swayAmplitude;
+            verticalOffset = wave.verticalOffset;
             swaySpeed = wave.swaySpeed * round.speedMultiplier;
             diveInterval = wave.diveInterval / round.fireRateMultiplier;
             diveTimer = diveInterval;
             time = 0f;
             members.Clear();
+            pending = wave.count;
         }
-
-        public void Add(Chicken chicken) => members.Add(chicken);
 
         public Vector2 SlotPosition(int index)
         {
@@ -46,7 +80,7 @@ namespace ChickenShooter
             float amplitude = Mathf.Clamp(room - halfWidth * squeeze, 0f, swayAmplitude);
 
             Vector2 sway = new Vector2(Mathf.Sin(time * swaySpeed) * amplitude, Mathf.Sin(time * swaySpeed * 2f) * 0.15f);
-            Vector2 slot = new Vector2(slots[index].x * squeeze, slots[index].y + screen.yMax - topMargin);
+            Vector2 slot = new Vector2(slots[index].x * squeeze, slots[index].y + screen.yMax - topMargin + verticalOffset);
             return slot + sway;
         }
 

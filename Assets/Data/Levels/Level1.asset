@@ -15,10 +15,13 @@ MonoBehaviour:
   levelNumber: 1
   sceneName: Level1
   title: Earth Orbit
-  music: {fileID: 0}
+  music: {fileID: 8300000, guid: b1d7052aec1ad4a18b3115d64eaa65d5, type: 3}
   backgroundColor: {r: 0.015, g: 0.04, b: 0.11, a: 1}
   starColor: {r: 0.85, g: 0.92, b: 1, a: 1}
   backdrop: {fileID: 21300000, guid: 4690e7daf2d6243d4b9a11fd89a992b8, type: 3}
+  driftSprite: {fileID: 21300000, guid: 9c476521b1a654f46be4cdcec906214f, type: 3}
+  driftColor: {r: 0.6, g: 0.75, b: 1, a: 0.12}
+  driftCount: 6
   rounds:
   - wave: {fileID: 11400000, guid: cb538458e3c414a8e81cc0f95aa661a8, type: 2}
     healthMultiplier: 1
@@ -40,3 +43,4 @@ MonoBehaviour:
     healthMultiplier: 1.5
     speedMultiplier: 1.15
     fireRateMultiplier: 1.35
+  boss: {fileID: 11400000, guid: a36c81c50427d4a738cb54cfd8196f02, type: 2}

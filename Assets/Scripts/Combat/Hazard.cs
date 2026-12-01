@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace ChickenShooter
 {
-    // Anything that hurts the ship and can be shot: chickens, eggs and asteroids.
+    // Anything that hurts the ship and can be shot: chickens, eggs, feathers, asteroids and bosses.
     public abstract class Hazard : MonoBehaviour
     {
         static readonly List<Hazard> active = new List<Hazard>();
@@ -11,10 +11,11 @@ namespace ChickenShooter
         [SerializeField] int scoreValue;
         [SerializeField] PooledEffect deathEffect;
 
-        float health;
-
         public static IReadOnlyList<Hazard> Active => active;
         public bool IsAlive { get; private set; }
+        public float Health { get; private set; }
+
+        protected virtual bool Invulnerable => false;
 
         protected virtual void OnEnable()
         {
@@ -28,24 +29,37 @@ namespace ChickenShooter
             active.Remove(this);
         }
 
-        protected void SetHealth(float value) => health = value;
+        protected void SetHealth(float value) => Health = value;
 
         public void TakeDamage(float amount)
         {
-            if (!IsAlive) return;
+            if (!IsAlive || Invulnerable) return;
 
-            health -= amount;
-            if (health <= 0f) Kill(true);
+            Health -= amount;
+            if (Health <= 0f)
+            {
+                Kill(true);
+                return;
+            }
+
+            if (TryGetComponent(out DamageFlash flash)) flash.Flash();
+            OnDamaged();
         }
 
-        public void HitByBomb()
+        public virtual void HitByBomb()
         {
             if (IsAlive) Kill(true);
         }
 
-        public void RamPlayer()
+        public virtual void RamPlayer()
         {
             if (IsAlive) Kill(false);
+        }
+
+        // Disappears without any reward, for example when the boss it came with is gone.
+        public void Remove()
+        {
+            if (IsAlive) Despawn();
         }
 
         // Leaves the screen without any effect or reward.
@@ -55,18 +69,23 @@ namespace ChickenShooter
             GetComponent<PooledObject>().Release();
         }
 
-        void Kill(bool byPlayer)
+        protected void SpawnDeathEffect()
         {
             if (deathEffect != null) PoolManager.Instance.Spawn(deathEffect, transform.position, Quaternion.identity);
-
-            if (byPlayer)
-            {
-                GameManager.Instance.Stats.AddScore(scoreValue);
-                OnShotDown();
-            }
-
-            Despawn();
         }
+
+        void Kill(bool byPlayer)
+        {
+            SpawnDeathEffect();
+            Despawn();
+
+            if (!byPlayer) return;
+
+            GameManager.Instance.Stats.AddScore(scoreValue);
+            OnShotDown();
+        }
+
+        protected virtual void OnDamaged() { }
 
         protected virtual void OnShotDown() { }
     }

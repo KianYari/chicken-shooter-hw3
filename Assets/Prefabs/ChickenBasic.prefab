@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 6558210159781695484}
   - component: {fileID: 13379920758819673}
   - component: {fileID: 5745189678956674870}
+  - component: {fileID: 1864149310917229631}
   m_Layer: 0
   m_Name: ChickenBasic
   m_TagString: Untagged
@@ -172,6 +173,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: ChickenShooter::ChickenShooter.Chicken
   scoreValue: 100
   deathEffect: {fileID: 2230305349835699062, guid: b3e769cc60f4e45d9acd1983aaf73046, type: 3}
-  eggPrefab: {fileID: 1382700094745532255, guid: c992e847e042a495b8ec987f22a8b57c, type: 3}
+  eggPrefab: {fileID: 8001834324425272549, guid: 5d4bc584ade5343f2a5b422006c0c6b2, type: 3}
   giftPrefab: {fileID: 3714441960624967540, guid: 00fe9c706f8e744ad89c9f9a85c4277d, type: 3}
+  foodPrefabs:
+  - {fileID: 4034359094428096429, guid: 6607dd514673d442ba8e4f9f7fd36816, type: 3}
+  - {fileID: 2276585766662733464, guid: 4247a19cdf7f04d66885c75c513e882a, type: 3}
+  layEggSound: {fileID: 8300000, guid: b83564eb3a0894ecdab67a38fc21666a, type: 3}
   maxDiveAngle: 40
+--- !u!114 &1864149310917229631
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5886760949426006624}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b67a28c3bbdf84a73be2c1970759db99, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ChickenShooter::ChickenShooter.DamageFlash
+  flashMaterial: {fileID: 2100000, guid: 7897877c1040e49888c4c20a19cf1d91, type: 2}
+  duration: 0.05
+  pause: 0.15

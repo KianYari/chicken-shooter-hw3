@@ -135,3 +135,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: ChickenShooter::ChickenShooter.Missile
   speed: 12
   explosionPrefab: {fileID: 6208989556605602070, guid: b3056e4253d6a4e188eb17b958cdbaad, type: 3}
+  shockwavePrefab: {fileID: 2702091158801080178, guid: 088f1bdedb71544d0b4cd13ccbc988fe, type: 3}

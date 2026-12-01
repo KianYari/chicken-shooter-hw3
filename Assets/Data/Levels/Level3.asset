@@ -15,10 +15,13 @@ MonoBehaviour:
   levelNumber: 3
   sceneName: Level3
   title: Deep Galaxy
-  music: {fileID: 0}
+  music: {fileID: 8300000, guid: 2c56dca0e6d84488a9e28cf90fbdf645, type: 3}
   backgroundColor: {r: 0.05, g: 0.01, b: 0.08, a: 1}
   starColor: {r: 0.75, g: 0.65, b: 1, a: 1}
   backdrop: {fileID: 21300000, guid: 5b7ffd9eec41045af9d189176bcf9a82, type: 3}
+  driftSprite: {fileID: 21300000, guid: 9c476521b1a654f46be4cdcec906214f, type: 3}
+  driftColor: {r: 0.75, g: 0.3, b: 1, a: 0.16}
+  driftCount: 10
   rounds:
   - wave: {fileID: 11400000, guid: 31e910c891f3d4734b1faacd405c28c5, type: 2}
     healthMultiplier: 1
@@ -60,3 +63,4 @@ MonoBehaviour:
     healthMultiplier: 1.5
     speedMultiplier: 1.2
     fireRateMultiplier: 1.35
+  boss: {fileID: 11400000, guid: a474d985a9fcf4bd68bf97f6da9871b3, type: 2}

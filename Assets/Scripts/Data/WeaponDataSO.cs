@@ -23,5 +23,6 @@ namespace ChickenShooter
         [Tooltip("Volleys per second.")]
         public float fireRate = 5f;
         public Shot[] pattern;
+        public AudioClip fireSound;
     }
 }

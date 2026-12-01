@@ -116,7 +116,7 @@ ParticleSystem:
       serializedVersion: 2
       minMaxState: 0
       minColor: {r: 1, g: 1, b: 1, a: 1}
-      maxColor: {r: 1, g: 0.8, b: 0.4, a: 1}
+      maxColor: {r: 1, g: 0.7, b: 0.35, a: 1}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -2267,7 +2267,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 928426de86e1d4249af83c583235dfec, type: 2}
+  - {fileID: 2100000, guid: b40320c472c364fc384f4b08f380338e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2333,3 +2333,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 80b68667fe6284bebaa6141e3e7a3cbe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ChickenShooter::ChickenShooter.PooledEffect
+  sound: {fileID: 8300000, guid: 22d86a9f25a8546d388f11f57463b0d0, type: 3}
+  shake: 0.5

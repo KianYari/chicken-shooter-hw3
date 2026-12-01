@@ -22,11 +22,13 @@ MonoBehaviour:
   diveInterval: 3.4
   diveSpeed: 8.5
   giftChance: 0.08
+  foodChance: 0.35
   shape: 1
   columns: 9
   spacing: {x: 1.45, y: 1.05}
   swayAmplitude: 2.2
   swaySpeed: 0.8
+  verticalOffset: 0
   entryPath:
   - {x: -8, y: 7.5}
   - {x: 0, y: 2}

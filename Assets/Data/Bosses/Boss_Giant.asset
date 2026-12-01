@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6be21c896d20a46aea3d7245f33ae8dc, type: 3}
+  m_Name: Boss_Giant
+  m_EditorClassIdentifier: ChickenShooter::ChickenShooter.BossDataSO
+  bossName: Giant Chicken
+  prefab: {fileID: 7931184576844858464, guid: 3e1ac13d604ab432db4b04c296baca23, type: 3}
+  health: 110
+  moveSpeed: 2.5
+  attacks: 0000000001000000i
+  attackTime: 5
+  eggInterval: 1
+  eggsPerVolley: 5
+  eggSpeed: 3.5
+  chargeWarning: 0.8
+  chargeSpeed: 9
+  feathersPerBurst: 8
+  featherSpeed: 4
+  novaInterval: 1.2
+  novaFeathers: 12
+  enrageThreshold: 0.3
+  enragedInterval: 0.7
+  minionWave: {fileID: 11400000, guid: 91d02955dbb5b4d9782fce2944c3ce6b, type: 2}
+  summonDelay: 3
+  bombDamage: 0.18

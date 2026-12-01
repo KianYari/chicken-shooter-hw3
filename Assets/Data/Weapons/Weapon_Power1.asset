@@ -21,3 +21,4 @@ MonoBehaviour:
   pattern:
   - offset: {x: 0, y: 0}
     angle: 0
+  fireSound: {fileID: 8300000, guid: e2fc94504b5ab458999d934308b5ceee, type: 3}

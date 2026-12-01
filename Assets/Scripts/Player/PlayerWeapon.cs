@@ -22,6 +22,7 @@ namespace ChickenShooter
 
             WeaponDataSO weapon = Current;
             nextShotTime = Time.time + 1f / weapon.fireRate;
+            GameManager.Instance.Audio.Play(weapon.fireSound);
 
             foreach (WeaponDataSO.Shot shot in weapon.pattern)
             {

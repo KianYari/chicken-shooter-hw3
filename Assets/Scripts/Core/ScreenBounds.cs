@@ -3,6 +3,7 @@ using UnityEngine;
 namespace ChickenShooter
 {
     // World space rectangle seen by the orthographic main camera.
+    // The camera rests at the origin, so a screen shake does not move the playing field.
     public static class ScreenBounds
     {
         public static Rect World
@@ -12,8 +13,7 @@ namespace ChickenShooter
                 Camera cam = Camera.main;
                 float height = cam.orthographicSize * 2f;
                 float width = height * cam.aspect;
-                Vector2 center = cam.transform.position;
-                return new Rect(center.x - width / 2f, center.y - height / 2f, width, height);
+                return new Rect(-width / 2f, -height / 2f, width, height);
             }
         }
 

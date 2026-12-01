@@ -3,7 +3,9 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
@@ -33,12 +35,30 @@ namespace ChickenShooter.EditorTools
                 PrefabUtility.UnloadPrefabContents(root);
             }
 
+            BloomProfile();
             AssetDatabase.SaveAssets();
             string[] names = System.Array.ConvertAll(data.levels, level => level.sceneName);
 
             var scenes = new List<EditorBuildSettingsScene> { MainMenu(names[0]) };
             foreach (string name in names) scenes.Add(Gameplay(name));
             EditorBuildSettings.scenes = scenes.ToArray();
+        }
+
+        const string BloomProfilePath = "Assets/Settings/GameBloom.asset";
+
+        // Only things brighter than white glow: lasers, energy feathers and fire.
+        static void BloomProfile()
+        {
+            if (Load<VolumeProfile>(BloomProfilePath) != null) return;
+
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, BloomProfilePath);
+            Bloom bloom = profile.Add<Bloom>(true);
+            bloom.threshold.value = 1.05f;
+            bloom.intensity.value = 1.4f;
+            bloom.scatter.value = 0.65f;
+            AssetDatabase.AddObjectToAsset(bloom, profile);
+            EditorUtility.SetDirty(profile);
         }
 
         static void Common(string themeScene)
@@ -51,7 +71,15 @@ namespace ChickenShooter.EditorTools
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = theme.backgroundColor;
             camera.transform.position = new Vector3(0f, 0f, -10f);
+            camera.allowHDR = true;
+            camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
             camera.gameObject.AddComponent<AudioListener>();
+            camera.gameObject.AddComponent<CameraShake>();
+
+            var volume = new GameObject("Post Processing").AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.priority = 1f;
+            volume.sharedProfile = Load<VolumeProfile>(BloomProfilePath);
 
             var light = new GameObject("Global Light 2D").AddComponent<Light2D>();
             light.lightType = Light2D.LightType.Global;
@@ -74,19 +102,23 @@ namespace ChickenShooter.EditorTools
             Common(themeScene);
             Transform canvas = Canvas();
 
-            Label(canvas, "Title", "CHICKEN SHOOTER", 110, new Vector2(0.5f, 0.5f), new Vector2(0f, 300f), new Vector2(1500f, 150f))
+            Label(canvas, "Title", "CHICKEN SHOOTER", 110, new Vector2(0.5f, 0.5f), new Vector2(0f, 340f), new Vector2(1500f, 150f))
                 .color = new Color(1f, 0.82f, 0.25f);
             string[] mascots = { "chicken_basic", "chicken_armored", "chicken_alien" };
             for (int i = 0; i < mascots.Length; i++)
                 Icon(canvas, mascots[i], AssetUtil.Sprite(mascots[i]), new Vector2(0.5f, 0.5f),
-                    new Vector2((i - 1) * 180f, 150f), new Vector2(130f, 122f));
+                    new Vector2((i - 1) * 180f, 180f), new Vector2(130f, 122f));
 
             var menu = canvas.gameObject.AddComponent<MainMenuController>();
-            AssetUtil.Set(menu, "newGameButton", Button(canvas, "New Game", new Vector2(0f, -30f)));
-            AssetUtil.Set(menu, "quitButton", Button(canvas, "Quit", new Vector2(0f, -150f)));
+            AssetUtil.Set(menu, "continueButton", Button(canvas, "Continue", new Vector2(0f, 10f)));
+            AssetUtil.Set(menu, "newGameButton", Button(canvas, "New Game", new Vector2(0f, -100f)));
+            AssetUtil.Set(menu, "quitButton", Button(canvas, "Quit", new Vector2(0f, -210f)));
+            AssetUtil.Set(menu, "musicSlider", Slider(canvas, "Music", new Vector2(0f, -310f)));
+            AssetUtil.Set(menu, "effectsSlider", Slider(canvas, "Effects", new Vector2(0f, -370f)));
+            AssetUtil.Set(menu, "music", AssetUtil.Audio("music_menu"));
 
-            Label(canvas, "Controls", "Move: WASD / Arrows      Fire: Space      Missile: X", 36,
-                new Vector2(0.5f, 0f), new Vector2(0f, 90f), new Vector2(1500f, 60f));
+            Label(canvas, "Controls", "Move: WASD / Arrows      Fire: Space      Missile: X      Pause: Esc / P", 32,
+                new Vector2(0.5f, 0f), new Vector2(0f, 60f), new Vector2(1600f, 50f));
 
             return SaveScene(scene, "MainMenu");
         }
@@ -108,12 +140,13 @@ namespace ChickenShooter.EditorTools
             var rounds = new GameObject("RoundManager").AddComponent<RoundManager>();
             AssetUtil.Set(rounds, "level", level);
             AssetUtil.Set(rounds, "formation", formation);
+            AssetUtil.Set(rounds, "player", player.transform);
 
-            HUD(rounds);
+            HUD(rounds, player.GetComponent<PlayerInputReader>());
             return SaveScene(scene, level.sceneName);
         }
 
-        static void HUD(RoundManager rounds)
+        static void HUD(RoundManager rounds, PlayerInputReader input)
         {
             Transform canvas = Canvas();
             var hud = canvas.gameObject.AddComponent<HUDController>();
@@ -141,17 +174,104 @@ namespace ChickenShooter.EditorTools
                 lives[i] = Icon(canvas, $"Life{i + 1}", ship, new Vector2(0f, 0f), new Vector2(60f + i * 70f, 60f), new Vector2(60f, 66f));
             AssetUtil.Set(hud, "lifeIcons", lives);
 
+            Text food = Label(canvas, "FoodText", "", 30, new Vector2(0.5f, 0f), new Vector2(0f, 78f), new Vector2(480f, 40f));
+            AssetUtil.Set(hud, "foodText", food);
+            AssetUtil.Set(hud, "foodFill", Bar(canvas, "FoodBar", new Vector2(0.5f, 0f), new Vector2(0f, 40f),
+                new Vector2(480f, 26f), new Color(1f, 0.65f, 0.15f)));
+
+            RectTransform boss = Rect(canvas, "BossPanel", new Vector2(0.5f, 1f), new Vector2(0f, -62f), new Vector2(900f, 100f));
+            AssetUtil.Set(hud, "bossPanel", boss.gameObject);
+            Text bossName = Label(boss, "BossName", "", 34, new Vector2(0.5f, 0.5f), new Vector2(0f, 24f), new Vector2(900f, 44f));
+            AssetUtil.Set(hud, "bossNameText", bossName);
+            AssetUtil.Set(hud, "bossFill", Bar(boss, "BossBar", new Vector2(0.5f, 0.5f), new Vector2(0f, -16f),
+                new Vector2(900f, 30f), new Color(0.9f, 0.15f, 0.2f)));
+
             Text banner = Label(canvas, "Banner", "", 72, new Vector2(0.5f, 0.5f), new Vector2(0f, -60f), new Vector2(1500f, 220f));
             banner.enabled = false;
             AssetUtil.Set(hud, "bannerText", banner);
 
-            Image panel = Icon(canvas, "GameOverPanel", null, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(4000f, 2400f));
+            Transform pausePanel = Panel(canvas, "PausePanel", "PAUSED", new Color(0.6f, 0.85f, 1f));
+            var pause = canvas.gameObject.AddComponent<PauseController>();
+            AssetUtil.Set(pause, "actions", Load<InputActionAsset>("Assets/Input/PlayerControls.inputactions"));
+            AssetUtil.Set(pause, "rounds", rounds);
+            AssetUtil.Set(pause, "player", input);
+            AssetUtil.Set(pause, "panel", pausePanel.gameObject);
+            AssetUtil.Set(pause, "resumeButton", Button(pausePanel, "Resume", new Vector2(0f, -20f)));
+            AssetUtil.Set(pause, "menuButton", Button(pausePanel, "Exit To Menu", new Vector2(0f, -140f)));
+
+            Transform over = Panel(canvas, "GameOverPanel", "GAME OVER", new Color(1f, 0.35f, 0.3f));
+            AssetUtil.Set(hud, "gameOverPanel", over.gameObject);
+            AssetUtil.Set(hud, "retryButton", Button(over, "Retry", new Vector2(0f, -20f)));
+            AssetUtil.Set(hud, "menuButton", Button(over, "Main Menu", new Vector2(0f, -140f)));
+            AssetUtil.Set(hud, "gameOverSound", AssetUtil.Audio("game_over"));
+
+            Transform victory = Panel(canvas, "VictoryPanel", "VICTORY", new Color(1f, 0.82f, 0.25f));
+            AssetUtil.Set(hud, "victoryPanel", victory.gameObject);
+            Text final = Label(victory, "FinalScore", "", 52, new Vector2(0.5f, 0.5f), new Vector2(0f, 40f), new Vector2(1200f, 70f));
+            AssetUtil.Set(hud, "victoryScoreText", final);
+            AssetUtil.Set(hud, "victoryMenuButton", Button(victory, "Main Menu", new Vector2(0f, -100f)));
+            AssetUtil.Set(hud, "victorySound", AssetUtil.Audio("victory"));
+        }
+
+        // A dimmed full screen panel with a large title.
+        static Transform Panel(Transform canvas, string name, string title, Color color)
+        {
+            Image panel = Icon(canvas, name, null, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(4000f, 2400f));
             panel.color = new Color(0f, 0f, 0f, 0.75f);
-            Label(panel.transform, "Title", "GAME OVER", 120, new Vector2(0.5f, 0.5f), new Vector2(0f, 180f), new Vector2(1200f, 160f))
-                .color = new Color(1f, 0.35f, 0.3f);
-            AssetUtil.Set(hud, "gameOverPanel", panel.gameObject);
-            AssetUtil.Set(hud, "retryButton", Button(panel.transform, "Retry", new Vector2(0f, -20f)));
-            AssetUtil.Set(hud, "menuButton", Button(panel.transform, "Main Menu", new Vector2(0f, -140f)));
+            Label(panel.transform, "Title", title, 120, new Vector2(0.5f, 0.5f), new Vector2(0f, 180f), new Vector2(1200f, 160f))
+                .color = color;
+            return panel.transform;
+        }
+
+        // A progress bar. The returned fill grows with its anchorMax.x.
+        static RectTransform Bar(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size, Color color)
+        {
+            Image back = Icon(parent, name, null, anchor, position, size);
+            back.color = new Color(0.08f, 0.08f, 0.12f, 0.85f);
+            Image fill = Icon(back.transform, "Fill", null, Vector2.zero, Vector2.zero, Vector2.zero);
+            fill.color = color;
+            Stretch(fill.rectTransform, Vector2.zero, Vector2.one);
+            return fill.rectTransform;
+        }
+
+        static void Stretch(RectTransform rect, Vector2 min, Vector2 max)
+        {
+            rect.anchorMin = min;
+            rect.anchorMax = max;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+        }
+
+        static Slider Slider(Transform parent, string title, Vector2 position)
+        {
+            RectTransform root = Rect(parent, $"{title} Slider", new Vector2(0.5f, 0.5f), position + new Vector2(90f, 0f),
+                new Vector2(360f, 36f));
+            Label(root, "Label", title, 34, new Vector2(0f, 0.5f), new Vector2(-110f, 0f), new Vector2(180f, 44f))
+                .alignment = TextAnchor.MiddleRight;
+
+            Image back = Icon(root, "Background", null, Vector2.zero, Vector2.zero, Vector2.zero);
+            back.color = new Color(0.1f, 0.12f, 0.2f);
+            Stretch(back.rectTransform, new Vector2(0f, 0.3f), new Vector2(1f, 0.7f));
+
+            RectTransform fillArea = Rect(root, "Fill Area", Vector2.zero, Vector2.zero, Vector2.zero);
+            Stretch(fillArea, new Vector2(0f, 0.3f), new Vector2(1f, 0.7f));
+            Image fill = Icon(fillArea, "Fill", null, Vector2.zero, Vector2.zero, Vector2.zero);
+            fill.color = new Color(1f, 0.75f, 0.2f);
+            Stretch(fill.rectTransform, Vector2.zero, Vector2.one);
+
+            RectTransform handleArea = Rect(root, "Handle Area", Vector2.zero, Vector2.zero, Vector2.zero);
+            Stretch(handleArea, Vector2.zero, Vector2.one);
+            Image handle = Icon(handleArea, "Handle", null, Vector2.zero, Vector2.zero, new Vector2(24f, 0f));
+
+            var slider = root.gameObject.AddComponent<Slider>();
+            slider.fillRect = fill.rectTransform;
+            slider.handleRect = handle.rectTransform;
+            slider.targetGraphic = handle;
+            ColorBlock colors = slider.colors;
+            colors.normalColor = Color.white;
+            colors.selectedColor = new Color(0.4f, 0.7f, 1f);
+            slider.colors = colors;
+            slider.value = 0.7f;
+            return slider;
         }
 
         static Transform Canvas()

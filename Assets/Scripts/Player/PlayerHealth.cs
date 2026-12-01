@@ -10,6 +10,7 @@ namespace ChickenShooter
         [SerializeField] float blinkInterval = 0.1f;
         [SerializeField] SpriteRenderer body;
         [SerializeField] PooledEffect explosionPrefab;
+        [SerializeField] PooledEffect hitPrefab;
 
         public bool Invincible { get; private set; }
 
@@ -28,6 +29,7 @@ namespace ChickenShooter
 
             if (stats.Lives > 0)
             {
+                PoolManager.Instance.Spawn(hitPrefab, transform.position, Quaternion.identity);
                 StartCoroutine(Blink());
                 return;
             }

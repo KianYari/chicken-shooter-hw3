@@ -19,6 +19,19 @@ namespace ChickenShooter.EditorTools
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
+        public static AudioClip Audio(string name)
+        {
+            string path = $"Assets/Audio/{name}.wav";
+            var importer = (AudioImporter)AssetImporter.GetAtPath(path);
+            AudioImporterSampleSettings settings = importer.defaultSampleSettings;
+            bool music = name.StartsWith("music");
+            settings.loadType = music ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
+            settings.compressionFormat = music ? AudioCompressionFormat.Vorbis : AudioCompressionFormat.ADPCM;
+            importer.defaultSampleSettings = settings;
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+        }
+
         public static void Folder(string path)
         {
             if (!Directory.Exists(path)) Directory.CreateDirectory(path);
@@ -53,6 +66,7 @@ namespace ChickenShooter.EditorTools
                     break;
                 case int number: property.intValue = number; break;
                 case float number: property.floatValue = number; break;
+                case bool flag: property.boolValue = flag; break;
                 case string text: property.stringValue = text; break;
                 case Vector2 vector: property.vector2Value = vector; break;
                 default: throw new System.ArgumentException($"Unsupported value for {field}");

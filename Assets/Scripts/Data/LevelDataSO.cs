@@ -26,7 +26,13 @@ namespace ChickenShooter
         public Color backgroundColor = Color.black;
         public Color starColor = Color.white;
         public Sprite backdrop;
+        [Tooltip("Small shapes drifting between the stars, such as clouds or rocks.")]
+        public Sprite driftSprite;
+        public Color driftColor = Color.white;
+        public int driftCount = 8;
 
         public RoundEntry[] rounds;
+        [Tooltip("Appears at the end of the last round.")]
+        public BossDataSO boss;
     }
 }

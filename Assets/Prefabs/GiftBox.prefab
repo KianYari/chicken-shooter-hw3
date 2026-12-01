@@ -171,4 +171,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: ChickenShooter::ChickenShooter.GiftBox
   fallSpeed: 2.5
+  spin: 0
   scoreValue: 50
+  collectSound: {fileID: 8300000, guid: d0fd503e6d84c4dab87d9b96e36ce0d5, type: 3}

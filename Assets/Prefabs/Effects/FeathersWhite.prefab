@@ -81,8 +81,8 @@ ParticleSystem:
     startLifetime:
       serializedVersion: 3
       minMaxState: 3
-      scalar: 0.7
-      minScalar: 0.35
+      scalar: 1
+      minScalar: 0.5
       maxCurve:
         serializedVersion: 2
         m_Curve: []
@@ -180,8 +180,8 @@ ParticleSystem:
     startSize:
       serializedVersion: 3
       minMaxState: 3
-      scalar: 0.28
-      minScalar: 0.14
+      scalar: 0.42
+      minScalar: 0.21
       maxCurve:
         serializedVersion: 2
         m_Curve: []
@@ -264,8 +264,8 @@ ParticleSystem:
         m_RotationOrder: 4
     startRotation:
       serializedVersion: 3
-      minMaxState: 0
-      scalar: 0
+      minMaxState: 3
+      scalar: 6.2831855
       minScalar: 0
       maxCurve:
         serializedVersion: 2
@@ -281,14 +281,14 @@ ParticleSystem:
         m_RotationOrder: 4
     randomizeRotationDirection: 0
     gravitySource: 0
-    maxNumParticles: 18
+    maxNumParticles: 16
     customEmitterVelocity: {x: 0, y: 0, z: 0}
     size3D: 0
     rotation3D: 0
     gravityModifier:
       serializedVersion: 3
       minMaxState: 0
-      scalar: 0
+      scalar: 0.35
       minScalar: 0
       maxCurve:
         serializedVersion: 2
@@ -441,7 +441,7 @@ ParticleSystem:
       countCurve:
         serializedVersion: 3
         minMaxState: 0
-        scalar: 18
+        scalar: 16
         minScalar: 30
         maxCurve:
           serializedVersion: 2
@@ -567,7 +567,7 @@ ParticleSystem:
         m_RotationOrder: 4
     separateAxes: 0
   RotationModule:
-    enabled: 0
+    enabled: 1
     x:
       serializedVersion: 3
       minMaxState: 0
@@ -604,9 +604,9 @@ ParticleSystem:
         m_RotationOrder: 4
     curve:
       serializedVersion: 3
-      minMaxState: 0
-      scalar: 0.7853982
-      minScalar: 0.7853982
+      minMaxState: 3
+      scalar: 4
+      minScalar: -4
       maxCurve:
         serializedVersion: 2
         m_Curve: []
@@ -2267,7 +2267,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 928426de86e1d4249af83c583235dfec, type: 2}
+  - {fileID: 2100000, guid: 67fbe9a3543ca44ea9471db44c36ed1d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2333,3 +2333,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 80b68667fe6284bebaa6141e3e7a3cbe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ChickenShooter::ChickenShooter.PooledEffect
+  sound: {fileID: 8300000, guid: 63e91ea2afe8241329eb9df52cb2beb8, type: 3}
+  shake: 0

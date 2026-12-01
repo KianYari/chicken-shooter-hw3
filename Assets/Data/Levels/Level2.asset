@@ -15,10 +15,13 @@ MonoBehaviour:
   levelNumber: 2
   sceneName: Level2
   title: Asteroid Belt and Jupiter
-  music: {fileID: 0}
+  music: {fileID: 8300000, guid: 6ce065b7aa4af448b9c8db5a92336c9f, type: 3}
   backgroundColor: {r: 0.09, g: 0.05, b: 0.03, a: 1}
   starColor: {r: 1, g: 0.85, b: 0.6, a: 1}
   backdrop: {fileID: 21300000, guid: 0b698c64dffda41478c41ba51d679fcb, type: 3}
+  driftSprite: {fileID: 21300000, guid: 6cf0601ec915449708a573642d0ed542, type: 3}
+  driftColor: {r: 0.4, g: 0.32, b: 0.28, a: 0.28}
+  driftCount: 12
   rounds:
   - wave: {fileID: 11400000, guid: a361ed5d995604960b6c4f3e88b7c7d2, type: 2}
     healthMultiplier: 1
@@ -48,3 +51,4 @@ MonoBehaviour:
     healthMultiplier: 1.5
     speedMultiplier: 1.2
     fireRateMultiplier: 1.35
+  boss: {fileID: 11400000, guid: 7a6efb2679dfe4c95973a8492acaf371, type: 2}

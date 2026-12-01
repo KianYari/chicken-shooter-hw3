@@ -81,8 +81,8 @@ ParticleSystem:
     startLifetime:
       serializedVersion: 3
       minMaxState: 3
-      scalar: 0.4
-      minScalar: 0.2
+      scalar: 0.55
+      minScalar: 0.275
       maxCurve:
         serializedVersion: 2
         m_Curve: []
@@ -98,8 +98,8 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 3
       minMaxState: 3
-      scalar: 2.5
-      minScalar: 0.625
+      scalar: 2.8
+      minScalar: 0.7
       maxCurve:
         serializedVersion: 2
         m_Curve: []
@@ -116,7 +116,7 @@ ParticleSystem:
       serializedVersion: 2
       minMaxState: 0
       minColor: {r: 1, g: 1, b: 1, a: 1}
-      maxColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+      maxColor: {r: 1, g: 0.82, b: 0.15, a: 1}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -180,8 +180,8 @@ ParticleSystem:
     startSize:
       serializedVersion: 3
       minMaxState: 3
-      scalar: 0.18
-      minScalar: 0.09
+      scalar: 0.24
+      minScalar: 0.12
       maxCurve:
         serializedVersion: 2
         m_Curve: []
@@ -281,14 +281,14 @@ ParticleSystem:
         m_RotationOrder: 4
     randomizeRotationDirection: 0
     gravitySource: 0
-    maxNumParticles: 10
+    maxNumParticles: 16
     customEmitterVelocity: {x: 0, y: 0, z: 0}
     size3D: 0
     rotation3D: 0
     gravityModifier:
       serializedVersion: 3
       minMaxState: 0
-      scalar: 0
+      scalar: 0.8
       minScalar: 0
       maxCurve:
         serializedVersion: 2
@@ -441,7 +441,7 @@ ParticleSystem:
       countCurve:
         serializedVersion: 3
         minMaxState: 0
-        scalar: 10
+        scalar: 16
         minScalar: 30
         maxCurve:
           serializedVersion: 2
@@ -2333,3 +2333,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 80b68667fe6284bebaa6141e3e7a3cbe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: ChickenShooter::ChickenShooter.PooledEffect
+  sound: {fileID: 8300000, guid: 001e3191e7a514be59e9a6395650a8c1, type: 3}
+  shake: 0

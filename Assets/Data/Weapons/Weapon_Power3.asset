@@ -25,3 +25,4 @@ MonoBehaviour:
     angle: 0
   - offset: {x: 0.2, y: 0}
     angle: -12
+  fireSound: {fileID: 8300000, guid: 39d738659d3a040f0a92a112c6c00351, type: 3}

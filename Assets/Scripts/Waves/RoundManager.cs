@@ -9,14 +9,18 @@ namespace ChickenShooter
     {
         [SerializeField] LevelDataSO level;
         [SerializeField] FormationController formation;
+        [SerializeField] Transform player;
         [SerializeField] float roundIntroTime = 2f;
         [SerializeField] float levelOutroTime = 3.5f;
 
         public LevelDataSO Level => level;
         public int CurrentRound { get; private set; }
+        public Boss ActiveBoss { get; private set; }
 
         public event Action<int, int> RoundStarted;
+        public event Action<Boss> BossStarted;
         public event Action<LevelDataSO> LevelCompleted;
+        public event Action GameWon;
 
         void OnEnable() => GameManager.Instance.Stats.Died += StopLevel;
 
@@ -24,41 +28,51 @@ namespace ChickenShooter
 
         IEnumerator Start()
         {
-            for (int i = 0; i < level.rounds.Length; i++)
+            GameManager game = GameManager.Instance;
+            game.Audio.PlayMusic(level.music);
+
+            for (int i = game.TakeStartRound() - 1; i < level.rounds.Length; i++)
             {
                 CurrentRound = i + 1;
+                game.BeginRound(level, CurrentRound);
                 RoundStarted?.Invoke(CurrentRound, level.rounds.Length);
                 yield return new WaitForSeconds(roundIntroTime);
 
                 RoundEntry round = level.rounds[i];
                 if (round.wave.type == WaveType.Asteroids) yield return SpawnAsteroids(round);
-                else yield return SpawnChickens(round);
+                else yield return formation.Spawn(round.wave, round);
 
-                // The round ends when nothing dangerous is left.
+                // The wave is over when nothing dangerous is left.
                 yield return new WaitUntil(() => Hazard.Active.Count == 0);
+
+                // The last round ends with the boss.
+                if (CurrentRound == level.rounds.Length && level.boss != null) yield return FightBoss();
             }
 
+            game.ClearLevel(level);
             LevelCompleted?.Invoke(level);
             yield return new WaitForSeconds(levelOutroTime);
-            GameManager.Instance.CompleteLevel(level);
+
+            if (game.IsLastLevel(level)) GameWon?.Invoke();
+            else game.LoadNextLevel(level);
         }
 
         void StopLevel() => StopAllCoroutines();
 
-        IEnumerator SpawnChickens(RoundEntry round)
+        IEnumerator FightBoss()
         {
-            WaveDataSO wave = round.wave;
-            formation.Setup(wave, round);
-            Vector2[] mirrored = Array.ConvertAll(wave.entryPath, p => new Vector2(-p.x, p.y));
+            yield return new WaitForSeconds(1f);
 
-            for (int i = 0; i < wave.count; i++)
-            {
-                Vector2[] path = wave.mirrorEveryOther && i % 2 == 1 ? mirrored : wave.entryPath;
-                Chicken chicken = PoolManager.Instance.Spawn(wave.chickenPrefab, path[0], Quaternion.identity);
-                chicken.Spawn(wave, round, formation, i, path);
-                formation.Add(chicken);
-                yield return new WaitForSeconds(wave.spawnDelay);
-            }
+            ActiveBoss = PoolManager.Instance.Spawn(level.boss.prefab, Vector3.up * 20f, Quaternion.identity);
+            ActiveBoss.Begin(level.boss, formation, player);
+            BossStarted?.Invoke(ActiveBoss);
+            yield return new WaitWhile(() => ActiveBoss.IsAlive);
+
+            // Whatever the boss left behind disappears with it.
+            formation.StopAllCoroutines();
+            Hazard[] leftovers = new Hazard[Hazard.Active.Count];
+            for (int i = 0; i < leftovers.Length; i++) leftovers[i] = Hazard.Active[i];
+            foreach (Hazard hazard in leftovers) hazard.Remove();
         }
 
         IEnumerator SpawnAsteroids(RoundEntry round)

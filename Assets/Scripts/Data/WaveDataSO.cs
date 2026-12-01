@@ -24,6 +24,7 @@ namespace ChickenShooter
         public float diveInterval = 4f;
         public float diveSpeed = 7f;
         [Range(0f, 1f)] public float giftChance = 0.08f;
+        [Range(0f, 1f)] public float foodChance = 0.4f;
 
         [Header("Formation")]
         public FormationShape shape;
@@ -31,6 +32,8 @@ namespace ChickenShooter
         public Vector2 spacing = new Vector2(1.4f, 1.1f);
         public float swayAmplitude = 1f;
         public float swaySpeed = 0.8f;
+        [Tooltip("Moves the whole formation up (positive) or down.")]
+        public float verticalOffset;
 
         [Header("Entry")]
         [Tooltip("Waypoints of the curve from above the screen to the formation, given for the left side.")]
