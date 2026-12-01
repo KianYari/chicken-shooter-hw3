@@ -14,8 +14,9 @@ namespace ChickenShooter
         readonly List<Chicken> ready = new List<Chicken>();
 
         Vector2[] slots;
-        float amplitude;
+        float swayAmplitude;
         float swaySpeed;
+        float halfWidth;
         float diveInterval;
         float diveTimer;
         float time;
@@ -23,11 +24,9 @@ namespace ChickenShooter
         public void Setup(WaveDataSO wave, RoundEntry round)
         {
             slots = FormationLayout.Build(wave.shape, wave.count, wave.columns, wave.spacing);
-            // On narrow screens the sway shrinks so the flock stays visible.
-            float widest = 0f;
-            foreach (Vector2 slot in slots) widest = Mathf.Max(widest, Mathf.Abs(slot.x));
-            float room = ScreenBounds.World.width / 2f - widest - 0.5f;
-            amplitude = Mathf.Clamp(room, 0f, wave.swayAmplitude);
+            halfWidth = 0f;
+            foreach (Vector2 slot in slots) halfWidth = Mathf.Max(halfWidth, Mathf.Abs(slot.x));
+            swayAmplitude = wave.swayAmplitude;
             swaySpeed = wave.swaySpeed * round.speedMultiplier;
             diveInterval = wave.diveInterval / round.fireRateMultiplier;
             diveTimer = diveInterval;
@@ -39,9 +38,16 @@ namespace ChickenShooter
 
         public Vector2 SlotPosition(int index)
         {
-            float top = ScreenBounds.World.yMax - topMargin;
+            Rect screen = ScreenBounds.World;
+
+            // A narrow window squeezes the flock and its sway, so every chicken can still be shot.
+            float room = screen.width / 2f - 0.5f;
+            float squeeze = halfWidth > room ? room / halfWidth : 1f;
+            float amplitude = Mathf.Clamp(room - halfWidth * squeeze, 0f, swayAmplitude);
+
             Vector2 sway = new Vector2(Mathf.Sin(time * swaySpeed) * amplitude, Mathf.Sin(time * swaySpeed * 2f) * 0.15f);
-            return slots[index] + new Vector2(0f, top) + sway;
+            Vector2 slot = new Vector2(slots[index].x * squeeze, slots[index].y + screen.yMax - topMargin);
+            return slot + sway;
         }
 
         void Update()

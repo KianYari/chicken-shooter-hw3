@@ -7,10 +7,11 @@ namespace ChickenShooter
         float speed;
         float damage;
 
-        public void Launch(float newSpeed, float newDamage)
+        public void Launch(WeaponDataSO weapon)
         {
-            speed = newSpeed;
-            damage = newDamage;
+            speed = weapon.bulletSpeed;
+            damage = weapon.damage;
+            GetComponent<SpriteRenderer>().sprite = weapon.sprite;
         }
 
         void Update()

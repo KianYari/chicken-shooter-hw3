@@ -132,7 +132,10 @@ namespace ChickenShooter.Tests
                 yield return null;
                 Press();
                 yield return null;
-                Assert.AreEqual(power, Object.FindObjectsByType<Bullet>().Length, $"power {power}");
+                Bullet[] volley = Object.FindObjectsByType<Bullet>();
+                Assert.AreEqual(power, volley.Length, $"power {power}");
+                Sprite expected = Player.GetComponent<PlayerWeapon>().Current.sprite;
+                Assert.IsTrue(volley.All(b => b.GetComponent<SpriteRenderer>().sprite == expected));
                 yield return new WaitForSeconds(0.3f);
                 Stats.UpgradePower();
             }
@@ -226,6 +229,23 @@ namespace ChickenShooter.Tests
             Assert.IsTrue(formed, "formation");
             Assert.IsTrue(dived, "dive");
             Assert.IsTrue(egg, "egg");
+        }
+
+        [UnityTest]
+        public IEnumerator NarrowWindowKeepsTheFlockOnScreen()
+        {
+            yield return Load("Level3");
+            Camera.main.aspect = 0.75f;
+            Player.GetComponent<Collider2D>().enabled = false;
+            Time.timeScale = 4f;
+            yield return new WaitForSeconds(12f);
+
+            Chicken[] settled = Object.FindObjectsByType<Chicken>()
+                .Where(c => c.CurrentState == Chicken.State.InFormation).ToArray();
+            Assert.That(settled.Length, Is.GreaterThan(10));
+            Rect screen = ScreenBounds.World;
+            foreach (Chicken chicken in settled)
+                Assert.That(chicken.transform.position.x, Is.InRange(screen.xMin, screen.xMax));
         }
 
         [UnityTest]

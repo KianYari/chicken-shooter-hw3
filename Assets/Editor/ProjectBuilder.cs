@@ -30,22 +30,14 @@ namespace ChickenShooter.EditorTools
         public static void BuildWindows() =>
             Build(BuildTarget.StandaloneWindows64, "Builds/Windows/ChickenShooter.exe", BuildOptions.None);
 
-        // Local player that can run the screenshot tour: ChickenShooter -tour <folder>
-        [MenuItem("Chicken Shooter/Build macOS Screenshot Player")]
-        public static void BuildMacTour() =>
-            Build(BuildTarget.StandaloneOSX, "Builds/macOS/ChickenShooter.app", BuildOptions.None, "SCREENSHOT_TOUR");
+        [MenuItem("Chicken Shooter/Build macOS")]
+        public static void BuildMac() =>
+            Build(BuildTarget.StandaloneOSX, "Builds/macOS/ChickenShooter.app", BuildOptions.None);
 
-        static void Build(BuildTarget target, string path, BuildOptions options, params string[] defines)
+        static void Build(BuildTarget target, string path, BuildOptions options)
         {
-            var settings = new BuildPlayerOptions
-            {
-                scenes = System.Array.ConvertAll(EditorBuildSettings.scenes, s => s.path),
-                locationPathName = path,
-                target = target,
-                options = options,
-                extraScriptingDefines = defines,
-            };
-            BuildReport report = BuildPipeline.BuildPlayer(settings);
+            string[] scenes = System.Array.ConvertAll(EditorBuildSettings.scenes, s => s.path);
+            BuildReport report = BuildPipeline.BuildPlayer(scenes, path, target, options);
 
             if (report.summary.result != BuildResult.Succeeded)
                 throw new System.Exception($"Build failed: {report.summary.result}, {report.summary.totalErrors} errors");

@@ -27,7 +27,7 @@ namespace ChickenShooter
             {
                 Vector3 position = muzzle.position + (Vector3)shot.offset;
                 Quaternion rotation = Quaternion.Euler(0f, 0f, shot.angle);
-                PoolManager.Instance.Spawn(weapon.bulletPrefab, position, rotation).Launch(weapon.bulletSpeed, weapon.damage);
+                PoolManager.Instance.Spawn(weapon.bulletPrefab, position, rotation).Launch(weapon);
             }
         }
     }
